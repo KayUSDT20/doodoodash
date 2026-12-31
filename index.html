@@ -22,7 +22,7 @@
   html{scroll-behavior:smooth}
   body{margin:0;background:linear-gradient(180deg,#FEEF9E 0%,#FFF3B8 55%,#FFF8D6 100%);color:var(--ink);font-family:"Nunito","Segoe UI",system-ui,sans-serif;line-height:1.55}
   a{color:#8A5A00;font-weight:700;text-decoration:underline}
-  .wrap{max-width:1380px;margin:0 auto;padding:10px 20px 48px}
+  .wrap{max-width:1760px;margin:0 auto;padding:10px 20px 48px}
   /* Live status strip */
   .statusbar{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-bottom:10px}
   .pill{flex:1 1 200px;min-width:0;background:var(--panel);border:2.5px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:var(--shadow)}
@@ -41,40 +41,60 @@
   .bsc-link svg{width:22px;height:22px;flex:none;display:block;color:var(--ink)}
   .bsc-link .ext{font-size:.85rem;opacity:.65;font-weight:800}
   @media(max-width:560px){.bsc-link{margin-left:auto}}
-  /* Layout */
-  .game-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
-  @media(max-width:1020px){.game-grid{grid-template-columns:minmax(0,1fr)}}
-  .stage{background:#FFFFFF;border:3px solid var(--line);border-radius:20px;padding:8px;box-shadow:var(--shadow);position:relative}
+  /* Layout: the whole stage is portrait. The stage card hugs the
+     750x1080 canvas (card width = canvas width + padding/border, HUD
+     spans only the stage), and everything else — status pills, banner,
+     sky/colourway strips, info cards — lives in the freed horizontal
+     space beside it. --cw is the displayed canvas width: as large as
+     fits the viewport height at 100% zoom (stage + Pause/Restart
+     visible without scrolling), ratio always exactly 750:1080. */
+  .layout{--cw:min(750px, calc((100dvh - 138px) * 750 / 1080), calc(100vw - 470px));
+    display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start;justify-content:center}
+  .stage-col{width:calc(var(--cw) + 22px)}
+  @media(min-width:861px){.stage-col{position:sticky;top:10px}}
+  .side-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .side-col .statusbar{margin-bottom:0}
+  .side-col .banner{margin-bottom:0}
+  .side-col .sky-strip,.side-col .skin-strip{margin-top:0}
+  @media(min-width:861px){.side-col .pill{flex:1 1 150px}}
+  @media(min-width:1200px){
+    .side-col{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+    .side-col .statusbar,.side-col .banner,.side-col .cards{grid-column:1/-1}
+  }
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+  .cards .card{margin-bottom:0}
+  .stage{background:#FFFFFF;border:3px solid var(--line);border-radius:20px;padding:8px;box-shadow:var(--shadow);position:relative;width:calc(var(--cw) + 22px);container-type:inline-size}
   .hud{display:flex;flex-wrap:nowrap;gap:4px;justify-content:space-between;padding:2px 4px 8px;color:var(--ink)}
   .hud .stat{text-align:center;min-width:0;flex:1 1 0}
-  .hud .stat b{display:block;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-size:clamp(1.05rem,2.2vw,1.45rem);line-height:1.05;color:var(--ink);white-space:nowrap}
-  .hud .stat span{display:block;font-size:clamp(.54rem,1vw,.68rem);font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.75;white-space:nowrap;line-height:1.25}
+  .hud .stat b{display:block;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-size:1.2rem;font-size:clamp(1rem,5cqw,1.45rem);line-height:1.05;color:var(--ink);white-space:nowrap}
+  .hud .stat span{display:block;font-size:.6rem;font-size:clamp(.45rem,1.85cqw,.68rem);font-weight:800;letter-spacing:.02em;text-transform:uppercase;opacity:.75;white-space:nowrap;line-height:1.25}
   .hud .hearts b{color:#FF7A7A;letter-spacing:2px}
-  .canvas-wrap{position:relative;width:fit-content;max-width:100%;margin-inline:auto}
+  .canvas-wrap{position:relative;width:var(--cw);margin-inline:auto}
   canvas{display:block;width:100%;height:auto;margin-inline:auto;border-radius:16px;background:#FEEF9E;touch-action:none;outline:none}
   canvas:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  /* At 100% zoom the whole game window + Pause/Restart must fit without
-     scrolling: cap the canvas height on desktop so stage + controls stay
-     inside the viewport. The canvas keeps its aspect ratio, so it shrinks
-     in width rather than stretching. */
-  @media(min-width:1021px){
-    .stage{position:sticky;top:10px}
-    /* Shrink the WIDTH to fit the height budget so the 1800x1240 aspect
-       ratio is preserved (max-height alone squashed the picture). The
-       330px budget covers wrap padding, statusbar, banner, HUD, stage
-       padding and the Pause/Restart row, so stage + controls fit in
-       100vh at 100% zoom without scrolling. */
-    .canvas-wrap{width:min(100%, calc((100dvh - 330px) * 1800 / 1240))}
+  .controls{width:calc(var(--cw) + 22px)}
+  /* Touch-width screens also show the lane buttons under the canvas,
+     so reserve their height in the budget. */
+  @media(max-width:1020px) and (min-width:861px){
+    .layout{--cw:min(750px, calc((100dvh - 200px) * 750 / 1080), calc(100vw - 430px))}
   }
-  @media(max-width:1020px) and (min-width:561px){
-    /* Single-column layout also shows the lane buttons under the canvas,
-       so reserve more vertical room. */
-    .canvas-wrap{width:min(100%, calc((100dvh - 372px) * 1800 / 1240))}
+  /* Single column: status strip + banner back on top, portrait stage
+     centred under them, strips and cards below. */
+  @media(max-width:860px){
+    .layout{--cw:min(750px, calc(100vw - 62px), calc((100dvh - 340px) * 750 / 1080));
+      display:flex;flex-direction:column;align-items:center}
+    .side-col{display:contents}
+    .side-col .statusbar{order:1;width:100%}
+    .side-col .banner{order:2;width:100%}
+    .stage-col{order:3}
+    .side-col .sky-strip{order:4;width:100%}
+    .side-col .skin-strip{order:5;width:100%}
+    .side-col .cards{order:6;width:100%}
   }
   .overlay{position:absolute;inset:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:clamp(12px,3%,24px);overflow-y:auto;background:rgba(254,239,158,.93);color:var(--ink);backdrop-filter:blur(2px)}
   .overlay[hidden]{display:none}
   .overlay h2{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-size:clamp(1.45rem,4.2vw,2.4rem);margin:0 0 6px;line-height:1.1}
-  .overlay p{margin:0 0 14px;max-width:46ch;opacity:.92;font-size:clamp(.88rem,1.6vw,1rem);line-height:1.45}
+  .overlay p{margin:0 0 14px;max-width:38ch;opacity:.92;font-size:clamp(.88rem,1.6vw,1rem);line-height:1.45}
   .overlay .note{color:#8A5A00}
   .btn{appearance:none;border:2.5px solid var(--line);cursor:pointer;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:1.05rem;border-radius:999px;padding:12px 26px;background:var(--peach);color:var(--ink);box-shadow:0 4px 0 var(--line)}
   .btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
@@ -133,17 +153,30 @@
   .foot{margin-top:20px;font-size:.85rem;color:var(--muted);text-align:center}
   .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
   @media(max-width:560px){
-    .wrap{padding:12px 8px 36px}
-    .stage{padding:6px;border-radius:16px}
+    .wrap{padding:8px 8px 36px}
+    /* Compact header so the portrait stage + lane buttons + controls
+       fit a phone viewport without scrolling to play. */
+    .statusbar{gap:6px;margin-bottom:8px}
+    .pill{flex:1 1 30%;padding:6px 8px}
+    .pill .k{font-size:.55rem}
+    .pill .v{font-size:.78rem}
+    .pill .s{display:none}
+    .progress{height:6px;margin-top:4px}
+    .bsc-link{padding:6px 10px;font-size:.8rem}
+    .banner{display:none !important} /* day/night note repeats in the sky strip below */
+    /* Stage hugs the canvas and fills the phone width; height cap keeps
+       stage + lane buttons + Pause/Restart inside the viewport. */
+    .layout{--cw:min(calc(100vw - 38px), calc((100dvh - 300px) * 750 / 1080))}
+    .stage{padding:6px;border-radius:16px;width:calc(var(--cw) + 18px)}
+    .stage-col,.controls{width:calc(var(--cw) + 18px)}
     .hud{gap:2px;padding:2px 2px 8px}
     .hud .stat{min-width:0;flex:1}
     .hud .stat b{font-size:1rem}
-    .hud .stat span{font-size:.5rem;letter-spacing:0}
+    .hud .stat span{font-size:clamp(.42rem,1.9cqw,.5rem);letter-spacing:0}
     .overlay{padding:12px}
     .overlay h2{font-size:1.4rem;margin-bottom:4px}
     .overlay p{font-size:.86rem;line-height:1.4;margin-bottom:10px}
     .overlay .btn{padding:10px 20px;font-size:1rem}
-    .pill{flex-basis:150px}
   }
   .banner{border-radius:12px;padding:8px 14px;font-weight:800;font-size:.9rem;line-height:1.35;margin-bottom:10px;display:none}
   .banner.show{display:block}
@@ -155,38 +188,8 @@
 <body>
 <div class="wrap">
 
-  <!-- Project info + game pace (no live feeds, no wallet) -->
-  <div class="statusbar" aria-label="Doo Doo project info">
-    <div class="pill">
-      <p class="k"><span class="dot day"></span>Doo Doo by Doohambba</p>
-      <p class="v">1,550 on Ethereum · OpenSea · mint TBA</p>
-      <p class="s">1,550 unique 1/1 · 40 Legendary · 80 Rare · 1,430 Common</p>
-    </div>
-    <div class="pill">
-      <p class="k">Next speed-up</p>
-      <p class="v"><span id="nextSpeedVal">250</span> pts</p>
-      <div class="progress" role="progressbar" aria-label="Progress to next speed-up" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="speedProgWrap"><i id="speedProg" style="width:0%"></i></div>
-      <p class="s"><span id="speedPct">0%</span> to the next +0.2×</p>
-    </div>
-    <div class="pill">
-      <p class="k">Game speed</p>
-      <p class="v" id="paceVal">1.00×</p>
-      <p class="s" id="paceNote">Speeds up +0.2× at 250 pts</p>
-    </div>
-    <a class="bsc-link" href="https://x.com/hey_its_doodoo" target="_blank" rel="noopener noreferrer" aria-label="Doo Doo on X (opens in a new tab)" title="Doo Doo on X">
-      <span>@hey_its_doodoo</span>
-      <span class="ext" aria-hidden="true">↗</span>
-    </a>
-    <a class="bsc-link" href="https://doodoo.world" target="_blank" rel="noopener noreferrer" aria-label="doodoo.world (opens in a new tab)" title="doodoo.world">
-      <span>doodoo.world</span>
-      <span class="ext" aria-hidden="true">↗</span>
-    </a>
-  </div>
-
-  <div id="modeBanner" class="banner" role="status"></div>
-
-  <div class="game-grid">
-    <div>
+  <div class="layout">
+    <div class="stage-col">
       <div class="stage">
         <div class="hud" aria-label="Game score">
           <div class="stat"><b id="hudScore">0</b><span>Score</span></div>
@@ -196,7 +199,7 @@
           <div class="stat"><b id="hudBest">0</b><span>Best (this device)</span></div>
         </div>
         <div class="canvas-wrap">
-        <canvas id="game" width="1800" height="1240" tabindex="0" aria-label="DooDoo Dash game. Use left and right arrow keys to switch lanes, collect treats and dodge mud puddles, thorny bushes and rolling stones."></canvas>
+        <canvas id="game" width="750" height="1080" tabindex="0" aria-label="DooDoo Dash game. Use left and right arrow keys to switch lanes, collect treats and dodge mud puddles, thorny bushes and rolling stones."></canvas>
         <div class="overlay" id="overlay">
           <h2 id="ovTitle">DooDoo Dash</h2>
           <p id="ovText">Dash down the meadow path with Doo Doo — lop bunny ears, peach hamster cap and white duck body, all in one chubby character. Gather carrots and golden eggs, dodge mud puddles, thorny bushes and rolling stones — and hold on: every 250 points the path automatically speeds up by another 0.2×.</p>
@@ -213,6 +216,36 @@
         <button class="btn secondary" id="pauseBtn">Pause</button>
         <button class="btn secondary" id="restartBtn">Restart run</button>
       </div>
+    </div>
+    <div class="side-col">
+      <!-- Project info + game pace (no live feeds, no wallet) -->
+      <div class="statusbar" aria-label="Doo Doo project info">
+        <div class="pill">
+          <p class="k"><span class="dot day"></span>Doo Doo by Doohambba</p>
+          <p class="v">1,550 on Ethereum · OpenSea · mint TBA</p>
+          <p class="s">1,550 unique 1/1 · 40 Legendary · 80 Rare · 1,430 Common</p>
+        </div>
+        <div class="pill">
+          <p class="k">Next speed-up</p>
+          <p class="v"><span id="nextSpeedVal">250</span> pts</p>
+          <div class="progress" role="progressbar" aria-label="Progress to next speed-up" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="speedProgWrap"><i id="speedProg" style="width:0%"></i></div>
+          <p class="s"><span id="speedPct">0%</span> to the next +0.2×</p>
+        </div>
+        <div class="pill">
+          <p class="k">Game speed</p>
+          <p class="v" id="paceVal">1.00×</p>
+          <p class="s" id="paceNote">Speeds up +0.2× at 250 pts</p>
+        </div>
+        <a class="bsc-link" href="https://x.com/hey_its_doodoo" target="_blank" rel="noopener noreferrer" aria-label="Doo Doo on X (opens in a new tab)" title="Doo Doo on X">
+          <span>@hey_its_doodoo</span>
+          <span class="ext" aria-hidden="true">↗</span>
+        </a>
+        <a class="bsc-link" href="https://doodoo.world" target="_blank" rel="noopener noreferrer" aria-label="doodoo.world (opens in a new tab)" title="doodoo.world">
+          <span>doodoo.world</span>
+          <span class="ext" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div id="modeBanner" class="banner" role="status"></div>
       <div class="sky-strip" role="group" aria-label="Choose day or night sky">
         <span class="sky-label">Sky:</span>
         <span class="sky-seg">
@@ -230,71 +263,70 @@
         <button type="button" class="skin-dot" data-skin="water" aria-pressed="false" aria-label="Water Spirit" title="Water Spirit" style="background:linear-gradient(180deg,#9AD1E8 46%,#FFFFFF 46%)"></button>
         <p class="skin-current">Now running: <strong class="skinName">Classic Doo Doo</strong> — same Doo Doo, four colourways. Tap to swap instantly, even mid-run.</p>
       </div>
+      <div class="cards">
+        <div class="card">
+          <h2>Pick a colourway</h2>
+          <p>One Doo Doo, four colourways. Classic is the real Doo Doo — peach lop ears and cap, white body, yellow duck feet. The others keep the exact same silhouette and face, changing only the ear-and-cap colour, inspired by the collection's gallery names.</p>
+          <div class="skin-grid" role="group" aria-label="Doo Doo colourways" style="grid-template-columns:repeat(2,1fr)">
+            <button type="button" class="skin-btn" data-skin="classic" aria-pressed="true"><span class="swatch" style="background:linear-gradient(180deg,#FCCC9B 46%,#FFFFFF 46%)"></span>Classic<br>Doo Doo</button>
+            <button type="button" class="skin-btn" data-skin="lavender" aria-pressed="false"><span class="swatch" style="background:linear-gradient(180deg,#C9B6E8 46%,#FFFFFF 46%)"></span>Lavender<br>Plush</button>
+            <button type="button" class="skin-btn" data-skin="fire" aria-pressed="false"><span class="swatch" style="background:linear-gradient(180deg,#FF9E6B 46%,#FFFFFF 46%)"></span>Fire<br>Spirit</button>
+            <button type="button" class="skin-btn" data-skin="water" aria-pressed="false"><span class="swatch" style="background:linear-gradient(180deg,#9AD1E8 46%,#FFFFFF 46%)"></span>Water<br>Spirit</button>
+          </div>
+          <p style="margin-top:10px;font-size:.88rem;color:var(--muted)">Now running: <strong class="skinName" style="color:var(--ink)">Classic Doo Doo</strong></p>
+        </div>
+
+        <div class="card">
+          <h2>Day or night sky</h2>
+          <p>The sun over the meadow doesn't have to wait for sunset. Pick a sky and it changes straight away — sunshine or moonlight, bright or dimmed path and all.</p>
+          <div class="sky-seg large" role="group" aria-label="Day or night sky">
+            <button type="button" class="sky-btn" data-sky="auto" aria-pressed="true">Auto</button>
+            <button type="button" class="sky-btn" data-sky="day" aria-pressed="false">☀ Day</button>
+            <button type="button" class="sky-btn" data-sky="night" aria-pressed="false">☾ Night</button>
+          </div>
+          <p style="margin-top:10px;font-size:.88rem;color:var(--muted)">Now showing: <strong class="skyName" style="color:var(--ink)">Night — Auto, your local time</strong></p>
+          <p style="font-size:.88rem;color:var(--muted)"><strong style="color:var(--ink)">Auto</strong> is how it worked before: bright day sky from 06:00 to 18:00 on your clock, sleepy night after dark. <strong style="color:var(--ink)">Day</strong> and <strong style="color:var(--ink)">Night</strong> pin the sky until you switch back.</p>
+        </div>
+
+        <div class="card">
+          <h2>Speed that builds as you score</h2>
+          <p><span class="mode-tag" id="modeTag">Game speed: 1× · meadow pace</span></p>
+          <p class="pace-big" id="paceBig">1.00×</p>
+          <p id="paceExplain">No buttons, no waiting: the game speeds itself up. You start at <strong>1×</strong>, and every time your score crosses another <strong>250 points</strong> the track gains <strong>+0.2×</strong> speed — 1.2× at 250, 1.4× at 500, 1.6× at 750, 1.8× at 1,000, climbing gently up to <strong>5×</strong> at 5,000 points. Treats pour in faster and hazards arrive quicker, so the longer a run lasts, the wilder it gets. In <strong>Auto</strong> the sky follows your local time — unless you've pinned Day or Night yourself.</p>
+          <p style="font-size:.88rem;color:var(--muted)" id="feedNote">Your best score is kept on this device only — no account, no wallet, nothing leaves your browser.</p>
+          <div class="toggle-row" style="margin-top:12px">
+            <span style="font-weight:800;font-size:.92rem">Sound effects</span>
+            <button class="btn secondary small" id="soundToggle" aria-pressed="true">Sound: On</button>
+          </div>
+          <div class="toggle-row" style="margin-top:10px">
+            <span style="font-weight:800;font-size:.92rem">Game music</span>
+            <button class="btn secondary small" id="musicToggle" aria-pressed="true">Music: On</button>
+          </div>
+          <p style="font-size:.88rem;color:var(--muted)">A driving, racing-style tune made in the browser (no audio files) — kick, snare and hi-hats, a saw bass, chord stabs and a lead synth at 128 BPM. It starts when you start a run, pauses with the game, and stops when a run ends.</p>
+        </div>
+
+        <div class="card">
+          <h3>How to play</h3>
+          <ul>
+            <li><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> — switch lanes</li>
+            <li><strong>Carrot</strong> — 10 pts. Chain them to build your combo (up to ×5).</li>
+            <li><strong>Golden egg</strong> — 50 pts and +1 combo instantly. Rare, so lunge for it.</li>
+            <li><strong>Mud puddle, thorny bush, rolling stone</strong> — dodge them. A hit costs a life and resets your combo. You get 3 lives. Every row of hazards leaves one lane open — often the middle — so there's always a way through: spot the gap and swerve into it.</li>
+            <li>Distance scores too — and every <strong>250 points</strong> the game automatically speeds up by <strong>+0.2×</strong> (up to ×5), so runs get faster and harder the better you do.</li>
+            <li><strong>Colourway</strong> — run as Classic Doo Doo, or swap the ear-and-cap colour with Lavender Plush, Fire Spirit or Water Spirit. It changes instantly, even mid-run.</li>
+            <li><strong>Sky</strong> — leave it on <strong>Auto</strong> to follow your local time (day 06:00–18:00, night otherwise), or pin <strong>Day</strong> or <strong>Night</strong> from the sky picker. The sky, sun/moon and path lighting switch instantly.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+          <h3>About Doo Doo</h3>
+          <p>Doo Doo is one original character by the Doohambba studio — a lop bunny, a peach hamster and a white duck formed into one chubby friend, with 200K+ followers on TikTok. The collection coming to Ethereum via the OpenSea launchpad is 1,550 in total, every one a unique 1/1: 40 Legendary, 80 Rare and 1,430 Common. Mint date and price are still to be announced.</p>
+          <p>This little runner is a fan-made tribute: dash as Doo Doo, gather treats, and see how far down the meadow path you get. There is no token, no rewards and nothing to earn — just the game.</p>
+          <p><a href="https://x.com/hey_its_doodoo" target="_blank" rel="noopener">Doo Doo on X (@hey_its_doodoo) →</a><br>
+          <a href="https://doodoo.world" target="_blank" rel="noopener">doodoo.world →</a></p>
+        </div>
+      </div>
     </div>
-
-    <aside>
-      <div class="card">
-        <h2>Pick a colourway</h2>
-        <p>One Doo Doo, four colourways. Classic is the real Doo Doo — peach lop ears and cap, white body, yellow duck feet. The others keep the exact same silhouette and face, changing only the ear-and-cap colour, inspired by the collection's gallery names.</p>
-        <div class="skin-grid" role="group" aria-label="Doo Doo colourways" style="grid-template-columns:repeat(2,1fr)">
-          <button type="button" class="skin-btn" data-skin="classic" aria-pressed="true"><span class="swatch" style="background:linear-gradient(180deg,#FCCC9B 46%,#FFFFFF 46%)"></span>Classic<br>Doo Doo</button>
-          <button type="button" class="skin-btn" data-skin="lavender" aria-pressed="false"><span class="swatch" style="background:linear-gradient(180deg,#C9B6E8 46%,#FFFFFF 46%)"></span>Lavender<br>Plush</button>
-          <button type="button" class="skin-btn" data-skin="fire" aria-pressed="false"><span class="swatch" style="background:linear-gradient(180deg,#FF9E6B 46%,#FFFFFF 46%)"></span>Fire<br>Spirit</button>
-          <button type="button" class="skin-btn" data-skin="water" aria-pressed="false"><span class="swatch" style="background:linear-gradient(180deg,#9AD1E8 46%,#FFFFFF 46%)"></span>Water<br>Spirit</button>
-        </div>
-        <p style="margin-top:10px;font-size:.88rem;color:var(--muted)">Now running: <strong class="skinName" style="color:var(--ink)">Classic Doo Doo</strong></p>
-      </div>
-
-      <div class="card">
-        <h2>Day or night sky</h2>
-        <p>The sun over the meadow doesn't have to wait for sunset. Pick a sky and it changes straight away — sunshine or moonlight, bright or dimmed path and all.</p>
-        <div class="sky-seg large" role="group" aria-label="Day or night sky">
-          <button type="button" class="sky-btn" data-sky="auto" aria-pressed="true">Auto</button>
-          <button type="button" class="sky-btn" data-sky="day" aria-pressed="false">☀ Day</button>
-          <button type="button" class="sky-btn" data-sky="night" aria-pressed="false">☾ Night</button>
-        </div>
-        <p style="margin-top:10px;font-size:.88rem;color:var(--muted)">Now showing: <strong class="skyName" style="color:var(--ink)">Night — Auto, your local time</strong></p>
-        <p style="font-size:.88rem;color:var(--muted)"><strong style="color:var(--ink)">Auto</strong> is how it worked before: bright day sky from 06:00 to 18:00 on your clock, sleepy night after dark. <strong style="color:var(--ink)">Day</strong> and <strong style="color:var(--ink)">Night</strong> pin the sky until you switch back.</p>
-      </div>
-
-      <div class="card">
-        <h2>Speed that builds as you score</h2>
-        <p><span class="mode-tag" id="modeTag">Game speed: 1× · meadow pace</span></p>
-        <p class="pace-big" id="paceBig">1.00×</p>
-        <p id="paceExplain">No buttons, no waiting: the game speeds itself up. You start at <strong>1×</strong>, and every time your score crosses another <strong>250 points</strong> the track gains <strong>+0.2×</strong> speed — 1.2× at 250, 1.4× at 500, 1.6× at 750, 1.8× at 1,000, climbing gently up to <strong>5×</strong> at 5,000 points. Treats pour in faster and hazards arrive quicker, so the longer a run lasts, the wilder it gets. In <strong>Auto</strong> the sky follows your local time — unless you've pinned Day or Night yourself.</p>
-        <p style="font-size:.88rem;color:var(--muted)" id="feedNote">Your best score is kept on this device only — no account, no wallet, nothing leaves your browser.</p>
-        <div class="toggle-row" style="margin-top:12px">
-          <span style="font-weight:800;font-size:.92rem">Sound effects</span>
-          <button class="btn secondary small" id="soundToggle" aria-pressed="true">Sound: On</button>
-        </div>
-        <div class="toggle-row" style="margin-top:10px">
-          <span style="font-weight:800;font-size:.92rem">Game music</span>
-          <button class="btn secondary small" id="musicToggle" aria-pressed="true">Music: On</button>
-        </div>
-        <p style="font-size:.88rem;color:var(--muted)">A driving, racing-style tune made in the browser (no audio files) — kick, snare and hi-hats, a saw bass, chord stabs and a lead synth at 128 BPM. It starts when you start a run, pauses with the game, and stops when a run ends.</p>
-      </div>
-
-      <div class="card">
-        <h3>How to play</h3>
-        <ul>
-          <li><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> — switch lanes</li>
-          <li><strong>Carrot</strong> — 10 pts. Chain them to build your combo (up to ×5).</li>
-          <li><strong>Golden egg</strong> — 50 pts and +1 combo instantly. Rare, so lunge for it.</li>
-          <li><strong>Mud puddle, thorny bush, rolling stone</strong> — dodge them. A hit costs a life and resets your combo. You get 3 lives. Every row of hazards leaves one lane open — often the middle — so there's always a way through: spot the gap and swerve into it.</li>
-          <li>Distance scores too — and every <strong>250 points</strong> the game automatically speeds up by <strong>+0.2×</strong> (up to ×5), so runs get faster and harder the better you do.</li>
-          <li><strong>Colourway</strong> — run as Classic Doo Doo, or swap the ear-and-cap colour with Lavender Plush, Fire Spirit or Water Spirit. It changes instantly, even mid-run.</li>
-          <li><strong>Sky</strong> — leave it on <strong>Auto</strong> to follow your local time (day 06:00–18:00, night otherwise), or pin <strong>Day</strong> or <strong>Night</strong> from the sky picker. The sky, sun/moon and path lighting switch instantly.</li>
-          </ul>
-      </div>
-
-      <div class="card">
-        <h3>About Doo Doo</h3>
-        <p>Doo Doo is one original character by the Doohambba studio — a lop bunny, a peach hamster and a white duck formed into one chubby friend, with 200K+ followers on TikTok. The collection coming to Ethereum via the OpenSea launchpad is 1,550 in total, every one a unique 1/1: 40 Legendary, 80 Rare and 1,430 Common. Mint date and price are still to be announced.</p>
-        <p>This little runner is a fan-made tribute: dash as Doo Doo, gather treats, and see how far down the meadow path you get. There is no token, no rewards and nothing to earn — just the game.</p>
-        <p><a href="https://x.com/hey_its_doodoo" target="_blank" rel="noopener">Doo Doo on X (@hey_its_doodoo) →</a><br>
-        <a href="https://doodoo.world" target="_blank" rel="noopener">doodoo.world →</a></p>
-      </div>
-    </aside>
   </div>
 
   <div class="facts">
@@ -523,7 +555,7 @@
 
   // ---------- Game ----------
   var canvas=document.getElementById("game"), ctx=canvas.getContext("2d");
-  var W=900, H=620, LANES=[210,450,690], PLAYER_Y=478;
+  var W=750, H=1080, LANES=[175,375,575], PLAYER_Y=905;
   var state="menu"; // menu | playing | paused | over
   var player={lane:1, x:LANES[1], runPhase:0, invUntil:0, squash:0};
   var items=[], particles=[], floaters=[];
@@ -549,7 +581,7 @@
     beep(300,0.05,"sine",0.03,420);
   }
   function pushItem(lane, kind){
-    items.push({lane:lane, x:LANES[lane], y:-50, kind:kind, wob:Math.random()*Math.PI*2});
+    items.push({lane:lane, x:LANES[lane], y:-60, kind:kind, wob:Math.random()*Math.PI*2});
   }
   // Spawning works in rows that share one depth. An obstacle row never fills
   // all three lanes: one lane — the open lane — is always left clear at that
@@ -596,24 +628,24 @@
   function update(dt){
     var pace=paceFromWheel();
     elapsed+=dt;
-    var speed=(165 + Math.min(35, elapsed*0.6)) * pace;
-    trackOffset=(trackOffset + speed*dt) % 72;
-    dist+=speed*dt; score+= (speed*dt)/38;
+    var speed=(290 + Math.min(50, elapsed*0.8)) * pace;
+    trackOffset+=speed*dt;
+    dist+=speed*dt; score+= (speed*dt)/68;
     player.x += (LANES[player.lane]-player.x)*Math.min(1, dt*18);
     player.runPhase += dt * (6 + pace*7);
     if (player.squash>0) player.squash=Math.max(0, player.squash-dt*5);
     // Spawn rows by distance travelled, so rows stay evenly spaced at any
-    // speed: at least ~175px apart, and never closer than 0.3s of travel —
-    // that gap is the reaction window for spotting the open lane and
-    // swerving into it before the row reaches the runner.
+    // speed: at least ~320px apart on the tall portrait track, and never
+    // closer than 0.32s of travel — that gap is the reaction window for
+    // spotting the open lane and swerving into it before the row arrives.
     distSinceRow+=speed*dt;
-    var gap=Math.max(175, Math.min(230, 215 - elapsed*0.3), speed*0.30);
+    var gap=Math.max(320, Math.min(400, 380 - elapsed*0.4), speed*0.32);
     if(distSinceRow>=gap){ spawnRow(); distSinceRow=0; }
     // items
     for(var i=items.length-1;i>=0;i--){
       var it=items[i]; it.y+=speed*dt; it.wob+=dt*3;
       var dy=Math.abs(it.y-PLAYER_Y), sameLane=(it.lane===player.lane);
-      if(sameLane && dy<52){
+      if(sameLane && dy<58){
         if(it.kind==="carrot"||it.kind==="egg"){
           var val=(it.kind==="egg"?50:10)*combo;
           score+=val; coins+= (it.kind==="egg"?5:1);
@@ -698,7 +730,7 @@
   }
   function drawObstacle(it){
     var x=it.x, y=it.y;
-    ctx.save(); ctx.translate(x,y);
+    ctx.save(); ctx.translate(x,y); ctx.scale(1.15,1.15);
     if(it.kind==="mud"){
       // Mud puddle: a glossy brown splat with bubbles.
       ctx.fillStyle="#8A5A3B";
@@ -765,7 +797,7 @@
     var cap = currentSkin.cap, feet = currentSkin.feet;
     var OUT="#1A1A1A";
     ctx.save(); ctx.translate(x, y+bob); ctx.rotate(waddle);
-    ctx.scale(1, player.squash ? 0.84 : 1);
+    ctx.scale(1.12, 1.12 * (player.squash ? 0.84 : 1));
     ctx.lineJoin="round"; ctx.lineCap="round";
     // shadow
     ctx.fillStyle="rgba(90,70,20,.25)"; ctx.beginPath(); ctx.ellipse(0,59,44,9,0,0,Math.PI*2); ctx.fill();
@@ -852,56 +884,56 @@
     // invincibility ring
     if(Date.now()<player.invUntil && state==="playing"){
       ctx.strokeStyle="rgba(26,26,26,.75)"; ctx.lineWidth=3; ctx.setLineDash([8,7]);
-      ctx.beginPath(); ctx.arc(x,y+4,64,Date.now()/200,Date.now()/200+Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(x,y+4,72,Date.now()/200,Date.now()/200+Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
     }
     // sleepy Zzz at night while playing
     if(night && state==="playing"){
       ctx.fillStyle="rgba(254,239,158,.95)"; ctx.font="800 "+(16+Math.sin(Date.now()/400)*2)+"px 'Baloo 2','Comic Sans MS',sans-serif"; ctx.textAlign="center";
-      ctx.fillText("Z", x+54, y-54); ctx.font="800 21px 'Baloo 2','Comic Sans MS',sans-serif"; ctx.fillText("Z", x+68, y-74);
+      ctx.fillText("Z", x+60, y-60); ctx.font="800 21px 'Baloo 2','Comic Sans MS',sans-serif"; ctx.fillText("Z", x+76, y-82);
     }
   }
   function draw(){
-    // Canvas backing store is 2× the 900×620 playfield, so the enlarged
-    // stage stays crisp; all game coordinates below remain in 900×620 space.
-    ctx.setTransform(2,0,0,2,0,0);
+    // Portrait playfield: canvas backing store and game coordinates are
+    // both exactly 750×1080, so no transform is needed.
+    ctx.setTransform(1,0,0,1,0,0);
     var night = isNightSky();
     var brightDay = !night;
     // sky
     var sky=ctx.createLinearGradient(0,0,0,H);
-    if(night){ sky.addColorStop(0,"#2B2A55"); sky.addColorStop(0.45,"#4A4470"); sky.addColorStop(0.46,"#3E6B4F"); sky.addColorStop(1,"#2F5D43"); }
-    else { sky.addColorStop(0,"#FEEF9E"); sky.addColorStop(0.45,"#FFF8D6"); sky.addColorStop(0.46,"#B7E3A8"); sky.addColorStop(1,"#8FD694"); }
+    if(night){ sky.addColorStop(0,"#2B2A55"); sky.addColorStop(0.19,"#4A4470"); sky.addColorStop(0.20,"#3E6B4F"); sky.addColorStop(1,"#2F5D43"); }
+    else { sky.addColorStop(0,"#FEEF9E"); sky.addColorStop(0.19,"#FFF8D6"); sky.addColorStop(0.20,"#B7E3A8"); sky.addColorStop(1,"#8FD694"); }
     ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
     // stars at night
     if(night){
       ctx.fillStyle="rgba(255,255,255,.85)";
-      for(var st=0; st<22; st++){ var starX=40+((st*167)%820), starY=18+((st*61)%170); ctx.fillRect(starX, starY, st%3===0?3:2, st%3===0?3:2); }
+      for(var st=0; st<26; st++){ var starX=26+((st*167)%698), starY=16+((st*61)%180); ctx.fillRect(starX, starY, st%3===0?3:2, st%3===0?3:2); }
     }
     // sun / moon (top-right)
     if(night){
-      ctx.fillStyle="#F7F0D8"; ctx.beginPath(); ctx.arc(806,62,24,0,Math.PI*2); ctx.fill();
-      ctx.fillStyle="#35315E"; ctx.beginPath(); ctx.arc(818,54,22,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle="#F7F0D8"; ctx.beginPath(); ctx.arc(648,84,24,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle="#35315E"; ctx.beginPath(); ctx.arc(660,76,22,0,Math.PI*2); ctx.fill();
     } else {
       ctx.strokeStyle="rgba(242,183,5,.8)"; ctx.lineWidth=5; ctx.lineCap="round";
       for(var ray=0; ray<8; ray++){
         var ang=ray*Math.PI/4 + trackOffset/600;
         ctx.beginPath();
-        ctx.moveTo(806+Math.cos(ang)*34, 62+Math.sin(ang)*34);
-        ctx.lineTo(806+Math.cos(ang)*46, 62+Math.sin(ang)*46);
+        ctx.moveTo(648+Math.cos(ang)*34, 84+Math.sin(ang)*34);
+        ctx.lineTo(648+Math.cos(ang)*46, 84+Math.sin(ang)*46);
         ctx.stroke();
       }
-      ctx.fillStyle="#FFDD5F"; ctx.beginPath(); ctx.arc(806,62,27,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle="#FFDD5F"; ctx.beginPath(); ctx.arc(648,84,27,0,Math.PI*2); ctx.fill();
       ctx.strokeStyle="#F2B705"; ctx.lineWidth=2.5;
-      ctx.beginPath(); ctx.arc(806,62,27,0,Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(648,84,27,0,Math.PI*2); ctx.stroke();
       // sleepy-cute sun face
       ctx.fillStyle="#B77900";
-      ctx.beginPath(); ctx.arc(797,58,2.6,0,Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.arc(815,58,2.6,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(639,80,2.6,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(657,80,2.6,0,Math.PI*2); ctx.fill();
       ctx.strokeStyle="#B77900"; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.arc(806,64,7,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(648,86,7,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
     }
     // clouds drifting
     ctx.fillStyle= night ? "rgba(255,255,255,.18)" : "rgba(255,255,255,.96)";
-    [[210,58,1],[560,40,0.8],[700,110,0.65]].forEach(function(c,ci){
+    [[300,62,1],[470,42,0.8],[560,132,0.65]].forEach(function(c,ci){
       var cx=((c[0] + trackOffset*(0.25+ci*0.1)) % (W+180)) - 90;
       ctx.beginPath();
       ctx.ellipse(cx,c[1],34*c[2],15*c[2],0,0,Math.PI*2);
@@ -910,7 +942,7 @@
       ctx.fill();
     });
     // wooden DOO DOO sign (top-left)
-    ctx.save(); ctx.translate(110,86);
+    ctx.save(); ctx.translate(98,94);
     ctx.fillStyle="#FCCC9B"; rr(-6,18,12,52,4); ctx.fill(); ctx.strokeStyle="#1A1A1A"; ctx.lineWidth=2.5; rr(-6,18,12,52,4); ctx.stroke();
     ctx.fillStyle="#FFFFFF"; rr(-62,-34,124,58,14); ctx.fill();
     ctx.strokeStyle="#1A1A1A"; ctx.lineWidth=3; rr(-62,-34,124,58,14); ctx.stroke();
@@ -920,18 +952,18 @@
     ctx.fillText("meadow path",0,14);
     ctx.restore();
     // meadow: green sides already in the sky gradient; sandy path in the middle
-    ctx.fillStyle= night ? "#8A6F52" : "#F7E3C3"; ctx.fillRect(90,272,W-180,H-272);
+    ctx.fillStyle= night ? "#8A6F52" : "#F7E3C3"; ctx.fillRect(75,210,W-150,H-210);
     ctx.fillStyle= night ? "rgba(255,255,255,.10)" : "rgba(255,255,255,.35)";
-    ctx.fillRect(90,272,10,H-272); ctx.fillRect(W-100,272,10,H-272);
+    ctx.fillRect(75,210,10,H-210); ctx.fillRect(W-85,210,10,H-210);
     // lane dashes: soft white-pink stepping marks
     ctx.strokeStyle= night ? "rgba(254,239,158,.6)" : "rgba(255,255,255,.95)"; ctx.lineWidth=5; ctx.lineCap="round"; ctx.setLineDash([24,22]); ctx.lineDashOffset=-trackOffset*2;
-    [330,570].forEach(function(x){ ctx.beginPath(); ctx.moveTo(x,272); ctx.lineTo(x,H); ctx.stroke(); });
+    [275,475].forEach(function(x){ ctx.beginPath(); ctx.moveTo(x,210); ctx.lineTo(x,H); ctx.stroke(); });
     ctx.setLineDash([]);
     // flowers scrolling on the grass edges
     var flowerCols=["#FCCC9B","#FFDD5F","#FFFFFF","#C9B6E8"];
-    for(var fl=0;fl<26;fl++){
-      var side=fl%2===0, fx=side ? 18+((fl*37)%56) : W-74+((fl*41)%56);
-      var fy=280+((fl*97 + trackOffset*3)%330);
+    for(var fl=0;fl<40;fl++){
+      var side=fl%2===0, fx=side ? 14+((fl*37)%48) : W-62+((fl*41)%48);
+      var fy=222+((fl*97 + trackOffset)%850);
       ctx.fillStyle=flowerCols[fl%4];
       for(var pet=0;pet<5;pet++){
         var pa=pet*Math.PI*2/5;
@@ -941,23 +973,23 @@
       ctx.beginPath(); ctx.arc(fx,fy,2.6,0,Math.PI*2); ctx.fill();
     }
     // path label
-    ctx.fillStyle= night ? "rgba(254,239,158,.65)" : "rgba(138,90,0,.6)"; ctx.font="800 13px 'Segoe UI',sans-serif"; ctx.textAlign="center"; ctx.fillText("· MEADOW PATH · MEADOW PATH · MEADOW PATH ·", W/2, 292);
+    ctx.fillStyle= night ? "rgba(254,239,158,.65)" : "rgba(138,90,0,.6)"; ctx.font="800 13px 'Segoe UI',sans-serif"; ctx.textAlign="center"; ctx.fillText("· MEADOW PATH · MEADOW PATH ·", W/2, 240);
     // speed lines at high game speed
     if(paceFromWheel()>=2 && state==="playing"){
       ctx.strokeStyle="rgba(255,255,255,.6)"; ctx.lineWidth=3;
-      for(var l=0;l<7;l++){ var ly=300+((l*83+trackOffset*6)%300), lx=110+((l*211)%660); ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(lx,ly+34); ctx.stroke(); }
+      for(var l=0;l<7;l++){ var ly=250+((l*83+trackOffset*2)%780), lx=100+((l*211)%550); ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(lx,ly+34); ctx.stroke(); }
     }
     // items sorted by y
     items.slice().sort(function(a,b){return a.y-b.y;}).forEach(function(it){
-      if(it.kind==="carrot") drawTreat(it.x,it.y,false,1);
-      else if(it.kind==="egg") drawTreat(it.x,it.y,true,1.25);
+      if(it.kind==="carrot") drawTreat(it.x,it.y,false,1.15);
+      else if(it.kind==="egg") drawTreat(it.x,it.y,true,1.4);
       else drawObstacle(it);
     });
     drawRunner(player.x, PLAYER_Y);
     // particles
     particles.forEach(function(q){ ctx.globalAlpha=Math.max(0,q.life/q.max); ctx.fillStyle=q.color; ctx.beginPath(); ctx.arc(q.x,q.y,q.r,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1; });
     // floaters
-    floaters.forEach(function(f){ ctx.globalAlpha=Math.min(1,f.life*1.6); ctx.fillStyle=f.color; ctx.font="800 24px 'Baloo 2','Comic Sans MS',sans-serif"; ctx.textAlign="center"; ctx.fillText(f.text,f.x,f.y); ctx.globalAlpha=1; });
+    floaters.forEach(function(f){ ctx.globalAlpha=Math.min(1,f.life*1.6); ctx.fillStyle=f.color; ctx.font="800 26px 'Baloo 2','Comic Sans MS',sans-serif"; ctx.textAlign="center"; ctx.fillText(f.text,f.x,f.y); ctx.globalAlpha=1; });
     // vignette at night
     if(night){ ctx.fillStyle="rgba(20,16,60,.14)"; ctx.fillRect(0,0,W,H); }
   }
