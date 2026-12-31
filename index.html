@@ -22,13 +22,13 @@
   html{scroll-behavior:smooth}
   body{margin:0;background:linear-gradient(180deg,#FEEF9E 0%,#FFF3B8 55%,#FFF8D6 100%);color:var(--ink);font-family:"Nunito","Segoe UI",system-ui,sans-serif;line-height:1.55}
   a{color:#8A5A00;font-weight:700;text-decoration:underline}
-  .wrap{max-width:1380px;margin:0 auto;padding:14px 20px 48px}
+  .wrap{max-width:1380px;margin:0 auto;padding:10px 20px 48px}
   /* Live status strip */
-  .statusbar{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:12px}
-  .pill{flex:1 1 170px;background:var(--panel);border:2.5px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow)}
-  .pill .k{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
-  .pill .v{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-size:1.25rem;font-weight:800;line-height:1.15;margin:2px 0 0}
-  .pill .s{font-size:.82rem;color:var(--muted);margin:0}
+  .statusbar{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-bottom:10px}
+  .pill{flex:1 1 200px;min-width:0;background:var(--panel);border:2.5px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:var(--shadow)}
+  .pill .k{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+  .pill .v{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-size:clamp(.98rem,1.4vw,1.12rem);font-weight:800;line-height:1.18;margin:2px 0 0;overflow-wrap:break-word}
+  .pill .s{font-size:.76rem;line-height:1.35;color:var(--muted);margin:0}
   .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#555;vertical-align:middle;margin-right:6px}
   .dot.live{background:var(--green);box-shadow:0 0 0 4px rgba(76,175,125,.22)}
   .dot.day{background:#F2C14E;box-shadow:0 0 0 4px rgba(242,193,78,.25);animation:pulse 0.7s infinite alternate}
@@ -44,40 +44,51 @@
   /* Layout */
   .game-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
   @media(max-width:1020px){.game-grid{grid-template-columns:minmax(0,1fr)}}
-  .stage{background:#FFFFFF;border:3px solid var(--line);border-radius:20px;padding:10px;box-shadow:var(--shadow);position:relative}
-  .hud{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:4px 6px 12px;color:var(--ink)}
-  .hud .stat{text-align:center;min-width:76px}
-  .hud .stat b{display:block;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-size:1.55rem;line-height:1;color:var(--ink)}
-  .hud .stat span{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+  .stage{background:#FFFFFF;border:3px solid var(--line);border-radius:20px;padding:8px;box-shadow:var(--shadow);position:relative}
+  .hud{display:flex;flex-wrap:nowrap;gap:4px;justify-content:space-between;padding:2px 4px 8px;color:var(--ink)}
+  .hud .stat{text-align:center;min-width:0;flex:1 1 0}
+  .hud .stat b{display:block;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-size:clamp(1.05rem,2.2vw,1.45rem);line-height:1.05;color:var(--ink);white-space:nowrap}
+  .hud .stat span{display:block;font-size:clamp(.54rem,1vw,.68rem);font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.75;white-space:nowrap;line-height:1.25}
   .hud .hearts b{color:#FF7A7A;letter-spacing:2px}
-  canvas{display:block;width:100%;height:auto;border-radius:16px;background:#FEEF9E;touch-action:none;outline:none}
+  .canvas-wrap{position:relative;width:fit-content;max-width:100%;margin-inline:auto}
+  canvas{display:block;width:100%;height:auto;margin-inline:auto;border-radius:16px;background:#FEEF9E;touch-action:none;outline:none}
   canvas:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   /* At 100% zoom the whole game window + Pause/Restart must fit without
      scrolling: cap the canvas height on desktop so stage + controls stay
      inside the viewport. The canvas keeps its aspect ratio, so it shrinks
      in width rather than stretching. */
   @media(min-width:1021px){
-    .stage{position:sticky;top:12px}
-    canvas{max-height:calc(100vh - 400px)}
+    .stage{position:sticky;top:10px}
+    /* Shrink the WIDTH to fit the height budget so the 1800x1240 aspect
+       ratio is preserved (max-height alone squashed the picture). The
+       330px budget covers wrap padding, statusbar, banner, HUD, stage
+       padding and the Pause/Restart row, so stage + controls fit in
+       100vh at 100% zoom without scrolling. */
+    .canvas-wrap{width:min(100%, calc((100dvh - 330px) * 1800 / 1240))}
   }
-  .overlay{position:absolute;inset:10px;top:64px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(254,239,158,.93);color:var(--ink);backdrop-filter:blur(2px)}
+  @media(max-width:1020px) and (min-width:561px){
+    /* Single-column layout also shows the lane buttons under the canvas,
+       so reserve more vertical room. */
+    .canvas-wrap{width:min(100%, calc((100dvh - 372px) * 1800 / 1240))}
+  }
+  .overlay{position:absolute;inset:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:clamp(12px,3%,24px);overflow-y:auto;background:rgba(254,239,158,.93);color:var(--ink);backdrop-filter:blur(2px)}
   .overlay[hidden]{display:none}
-  .overlay h2{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-size:2.4rem;margin:0 0 6px;line-height:1.1}
-  .overlay p{margin:0 0 16px;max-width:46ch;opacity:.92}
+  .overlay h2{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-size:clamp(1.45rem,4.2vw,2.4rem);margin:0 0 6px;line-height:1.1}
+  .overlay p{margin:0 0 14px;max-width:46ch;opacity:.92;font-size:clamp(.88rem,1.6vw,1rem);line-height:1.45}
   .overlay .note{color:#8A5A00}
   .btn{appearance:none;border:2.5px solid var(--line);cursor:pointer;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:1.05rem;border-radius:999px;padding:12px 26px;background:var(--peach);color:var(--ink);box-shadow:0 4px 0 var(--line)}
   .btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
   .btn:disabled{background:#E8DCCB;color:#B49B82;box-shadow:0 4px 0 #D8C6AC;cursor:not-allowed}
-  .btn.secondary{background:#FFFFFF;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2.5px solid var(--line);font-size:.95rem;padding:10px 18px}
+  .btn.secondary{background:#FFFFFF;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2.5px solid var(--line);font-size:.95rem;padding:9px 18px;line-height:1.2}
   .btn.small{font-size:.9rem;padding:9px 16px}
   .btn-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
-  .controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
   .lane-btns{display:flex;gap:10px;justify-content:center;margin-top:10px}
   .lane-btn{width:74px;height:52px;border-radius:16px;border:2.5px solid var(--line);background:#FFFFFF;color:var(--ink);font-size:1.4rem;cursor:pointer}
   .lane-btn:active{background:var(--peach)}
   @media(min-width:1021px){.lane-btns{display:none}}
   /* Side panel */
-  .card{background:var(--panel);border:2.5px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+  .card{background:var(--panel);border:2.5px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px;overflow-wrap:break-word}
   .card h2,.card h3{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;line-height:1.15;margin:0 0 8px}
   .card h2{font-size:1.35rem}.card h3{font-size:1.1rem}
   .card p{margin:0 0 10px}.card p:last-child{margin-bottom:0}
@@ -87,9 +98,9 @@
   .mode-tag{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
   .mode-tag.spin{background:var(--peach);color:var(--ink);border-color:var(--line)}
   /* Day / night sky picker */
-  .sky-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin-top:12px;background:var(--panel);border:2.5px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
+  .sky-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin-top:10px;background:var(--panel);border:2.5px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
   .sky-strip .sky-label{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:.92rem;margin-right:2px}
-  .sky-strip .sky-current{width:100%;text-align:center;font-size:.82rem;color:var(--muted);margin:0}
+  .sky-strip .sky-current{width:100%;text-align:center;font-size:.82rem;line-height:1.4;color:var(--muted);margin:0}
   .sky-seg{display:inline-flex;gap:3px;background:var(--panel2);border:2.5px solid var(--line);border-radius:999px;padding:3px}
   .sky-btn{appearance:none;cursor:pointer;border:0;background:transparent;color:var(--muted);font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:.9rem;line-height:1;padding:8px 15px;border-radius:999px;white-space:nowrap}
   .sky-btn:hover{color:var(--ink)}
@@ -99,9 +110,9 @@
   .sky-seg.large{display:flex;width:100%}
   .sky-seg.large .sky-btn{flex:1;padding:10px 6px;font-size:.95rem}
   /* Runner picker */
-  .skin-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin-top:12px;background:var(--panel);border:2.5px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
+  .skin-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin-top:10px;background:var(--panel);border:2.5px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
   .skin-strip .skin-label{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:.92rem;margin-right:2px}
-  .skin-strip .skin-current{width:100%;text-align:center;font-size:.82rem;color:var(--muted);margin:0}
+  .skin-strip .skin-current{width:100%;text-align:center;font-size:.82rem;line-height:1.4;color:var(--muted);margin:0}
   .skin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
   .skin-btn{appearance:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;background:#FFFFFF;border:2.5px solid var(--line);border-radius:14px;padding:10px 6px 8px;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:.78rem;line-height:1.1;color:var(--ink);text-align:center}
   .skin-btn .swatch{width:48px;height:48px;border-radius:50%;border:2.5px solid var(--line);flex:none;position:relative}
@@ -126,13 +137,15 @@
     .stage{padding:6px;border-radius:16px}
     .hud{gap:2px;padding:2px 2px 8px}
     .hud .stat{min-width:0;flex:1}
-    .hud .stat b{font-size:1.1rem}
-    .hud .stat span{font-size:.56rem;letter-spacing:.04em}
-    .overlay{inset:6px;bottom:70px;top:56px;padding:14px}
-    .overlay h2{font-size:1.5rem;margin-bottom:2px}
-    .overlay p{font-size:.92rem;line-height:1.4;margin-bottom:10px}
+    .hud .stat b{font-size:1rem}
+    .hud .stat span{font-size:.5rem;letter-spacing:0}
+    .overlay{padding:12px}
+    .overlay h2{font-size:1.4rem;margin-bottom:4px}
+    .overlay p{font-size:.86rem;line-height:1.4;margin-bottom:10px}
+    .overlay .btn{padding:10px 20px;font-size:1rem}
+    .pill{flex-basis:150px}
   }
-  .banner{border-radius:12px;padding:10px 14px;font-weight:800;font-size:.92rem;margin-bottom:12px;display:none}
+  .banner{border-radius:12px;padding:8px 14px;font-weight:800;font-size:.9rem;line-height:1.35;margin-bottom:10px;display:none}
   .banner.show{display:block}
   .banner.zoom{background:#FFFFFF;color:var(--ink);border:2.5px dashed var(--line)}
   .banner.nap{background:#FFFFFF;color:var(--ink);border:2.5px solid var(--line)}
@@ -182,12 +195,14 @@
           <div class="stat hearts"><b id="hudLives">♥♥♥</b><span>Lives</span></div>
           <div class="stat"><b id="hudBest">0</b><span>Best (this device)</span></div>
         </div>
+        <div class="canvas-wrap">
         <canvas id="game" width="1800" height="1240" tabindex="0" aria-label="DooDoo Dash game. Use left and right arrow keys to switch lanes, collect treats and dodge mud puddles, thorny bushes and rolling stones."></canvas>
         <div class="overlay" id="overlay">
           <h2 id="ovTitle">DooDoo Dash</h2>
           <p id="ovText">Dash down the meadow path with Doo Doo — lop bunny ears, peach hamster cap and white duck body, all in one chubby character. Gather carrots and golden eggs, dodge mud puddles, thorny bushes and rolling stones — and hold on: every 250 points the path automatically speeds up by another 0.2×.</p>
           <button class="btn" id="startBtn">▶ Start dashing</button>
-          <p style="margin-top:14px;font-size:.85rem;opacity:.8">← → or A / D to switch lanes · P to pause · Tap the sides on mobile</p>
+          <p style="margin:12px 0 0;font-size:.85rem;opacity:.8">← → or A / D to switch lanes · P to pause · Tap the sides on mobile</p>
+        </div>
         </div>
         <div class="lane-btns">
           <button class="lane-btn" id="btnLeft" aria-label="Move left">◀</button>
