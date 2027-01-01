@@ -22,7 +22,7 @@
   html{scroll-behavior:smooth}
   body{margin:0;background:linear-gradient(180deg,#FEEF9E 0%,#FFF3B8 55%,#FFF8D6 100%);color:var(--ink);font-family:"Nunito","Segoe UI",system-ui,sans-serif;line-height:1.55}
   a{color:#8A5A00;font-weight:700;text-decoration:underline}
-  .wrap{max-width:1760px;margin:0 auto;padding:10px 20px 48px}
+  .wrap{max-width:1760px;margin:0 auto;padding:2px 16px 40px}
   /* Live status strip */
   .statusbar{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-bottom:10px}
   .pill{flex:1 1 200px;min-width:0;background:var(--panel);border:2.5px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:var(--shadow)}
@@ -41,57 +41,52 @@
   .bsc-link svg{width:22px;height:22px;flex:none;display:block;color:var(--ink)}
   .bsc-link .ext{font-size:.85rem;opacity:.65;font-weight:800}
   @media(max-width:560px){.bsc-link{margin-left:auto}}
-  /* Layout: the whole stage is portrait. The stage card hugs the
-     750x1080 canvas (card width = canvas width + padding/border, HUD
-     spans only the stage), and everything else — status pills, banner,
-     sky/colourway strips, info cards — lives in the freed horizontal
-     space beside it. --cw is the displayed canvas width: as large as
-     fits the viewport height at 100% zoom (stage + Pause/Restart
-     visible without scrolling), ratio always exactly 750:1080. */
-  .layout{--cw:min(750px, calc((100dvh - 138px) * 750 / 1080), calc(100vw - 470px));
-    display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start;justify-content:center}
-  .stage-col{width:calc(var(--cw) + 22px)}
-  @media(min-width:861px){.stage-col{position:sticky;top:10px}}
-  .side-col{display:flex;flex-direction:column;gap:14px;min-width:0}
-  .side-col .statusbar{margin-bottom:0}
-  .side-col .banner{margin-bottom:0}
-  .side-col .sky-strip,.side-col .skin-strip{margin-top:0}
-  @media(min-width:861px){.side-col .pill{flex:1 1 150px}}
-  @media(min-width:1200px){
-    .side-col{display:grid;grid-template-columns:1fr 1fr;align-content:start}
-    .side-col .statusbar,.side-col .banner,.side-col .cards{grid-column:1/-1}
-  }
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+  /* Layout: portrait stage centred in the middle of the page, with
+     one compact copy each of the sky and colourway pickers in the
+     left column and the info cards in the right column. --cw is the
+     displayed canvas width: as large as fits the viewport height at
+     100% zoom (stage + Pause/Restart visible without scrolling),
+     ratio always exactly 750:1080. */
+  .layout{--cw:min(750px, calc((100dvh - 14px) * 750 / 1080), calc(100vw - 440px));
+    display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:20px;align-items:start}
+  .stage-col{width:calc(var(--cw) + 5px);justify-self:center;position:relative}
+  @media(min-width:861px){.stage-col{position:sticky;top:2px}}
+  .left-col,.right-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .left-col .statusbar{flex-direction:column;margin-bottom:0}
+  .left-col .pill{flex:none}
+  .left-col .banner{margin-bottom:0}
+  .left-col .sky-strip,.left-col .skin-strip{margin-top:0}
+  .cards{display:flex;flex-direction:column;gap:14px}
   .cards .card{margin-bottom:0}
-  .stage{background:#FFFFFF;border:3px solid var(--line);border-radius:20px;padding:8px;box-shadow:var(--shadow);position:relative;width:calc(var(--cw) + 22px);container-type:inline-size}
-  .hud{display:flex;flex-wrap:nowrap;gap:4px;justify-content:space-between;padding:2px 4px 8px;color:var(--ink)}
+  .stage{background:#FFFFFF;border:2.5px solid var(--line);border-radius:18px;padding:0;box-shadow:var(--shadow);position:relative;width:calc(var(--cw) + 5px);container-type:inline-size;overflow:hidden}
+  .hud{position:absolute;top:6px;left:6px;right:6px;z-index:5;display:flex;flex-wrap:nowrap;gap:4px;justify-content:space-between;padding:2px 8px 3px;color:var(--ink);background:rgba(255,255,255,.85);border:2px solid var(--line);border-radius:12px;pointer-events:none}
   .hud .stat{text-align:center;min-width:0;flex:1 1 0}
-  .hud .stat b{display:block;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-size:1.2rem;font-size:clamp(1rem,5cqw,1.45rem);line-height:1.05;color:var(--ink);white-space:nowrap}
-  .hud .stat span{display:block;font-size:.6rem;font-size:clamp(.45rem,1.85cqw,.68rem);font-weight:800;letter-spacing:.02em;text-transform:uppercase;opacity:.75;white-space:nowrap;line-height:1.25}
+  .hud .stat b{display:block;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-size:1.2rem;font-size:clamp(.95rem,4.6cqw,1.28rem);line-height:1.02;color:var(--ink);white-space:nowrap}
+  .hud .stat span{display:block;font-size:.6rem;font-size:clamp(.42rem,1.75cqw,.62rem);font-weight:800;letter-spacing:.02em;text-transform:uppercase;opacity:.75;white-space:nowrap;line-height:1.15}
   .hud .hearts b{color:#FF7A7A;letter-spacing:2px}
   .canvas-wrap{position:relative;width:var(--cw);margin-inline:auto}
   canvas{display:block;width:100%;height:auto;margin-inline:auto;border-radius:16px;background:#FEEF9E;touch-action:none;outline:none}
   canvas:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  .controls{width:calc(var(--cw) + 22px)}
+  .controls{position:absolute;left:0;right:0;bottom:8px;z-index:6}
   /* Touch-width screens also show the lane buttons under the canvas,
      so reserve their height in the budget. */
   @media(max-width:1020px) and (min-width:861px){
-    .layout{--cw:min(750px, calc((100dvh - 200px) * 750 / 1080), calc(100vw - 430px))}
+    .layout{--cw:min(750px, calc((100dvh - 14px) * 750 / 1080), calc(100vw - 410px))}
   }
   /* Single column: status strip + banner back on top, portrait stage
      centred under them, strips and cards below. */
   @media(max-width:860px){
     .layout{--cw:min(750px, calc(100vw - 62px), calc((100dvh - 340px) * 750 / 1080));
       display:flex;flex-direction:column;align-items:center}
-    .side-col{display:contents}
-    .side-col .statusbar{order:1;width:100%}
-    .side-col .banner{order:2;width:100%}
+    .left-col,.right-col{display:contents}
+    .left-col .statusbar{order:1;width:100%;flex-direction:row}
+    .left-col .banner{order:2;width:100%}
     .stage-col{order:3}
-    .side-col .sky-strip{order:4;width:100%}
-    .side-col .skin-strip{order:5;width:100%}
-    .side-col .cards{order:6;width:100%}
+    .left-col .sky-strip{order:4;width:100%}
+    .left-col .skin-strip{order:5;width:100%}
+    .right-col .cards{order:6;width:100%}
   }
-  .overlay{position:absolute;inset:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:clamp(12px,3%,24px);overflow-y:auto;background:rgba(254,239,158,.93);color:var(--ink);backdrop-filter:blur(2px)}
+  .overlay{position:absolute;inset:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:clamp(12px,3%,24px);padding-top:66px;padding-bottom:56px;overflow-y:auto;background:rgba(254,239,158,.93);color:var(--ink);backdrop-filter:blur(2px)}
   .overlay[hidden]{display:none}
   .overlay h2{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-size:clamp(1.45rem,4.2vw,2.4rem);margin:0 0 6px;line-height:1.1}
   .overlay p{margin:0 0 14px;max-width:38ch;opacity:.92;font-size:clamp(.88rem,1.6vw,1rem);line-height:1.45}
@@ -99,14 +94,17 @@
   .btn{appearance:none;border:2.5px solid var(--line);cursor:pointer;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:1.05rem;border-radius:999px;padding:12px 26px;background:var(--peach);color:var(--ink);box-shadow:0 4px 0 var(--line)}
   .btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
   .btn:disabled{background:#E8DCCB;color:#B49B82;box-shadow:0 4px 0 #D8C6AC;cursor:not-allowed}
-  .btn.secondary{background:#FFFFFF;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2.5px solid var(--line);font-size:.95rem;padding:9px 18px;line-height:1.2}
+  .btn.secondary{background:#FFFFFF;color:var(--ink);box-shadow:0 3px 0 var(--line);border:2.5px solid var(--line);font-size:.92rem;padding:6px 16px;line-height:1.2}
   .btn.small{font-size:.9rem;padding:9px 16px}
   .btn-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
-  .controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
-  .lane-btns{display:flex;gap:10px;justify-content:center;margin-top:10px}
-  .lane-btn{width:74px;height:52px;border-radius:16px;border:2.5px solid var(--line);background:#FFFFFF;color:var(--ink);font-size:1.4rem;cursor:pointer}
+  .controls{display:flex;flex-wrap:nowrap;gap:8px;justify-content:space-between;padding:0 8px;margin-top:0;pointer-events:none}
+  .controls .btn{pointer-events:auto;background:rgba(255,255,255,.9)}
+  .lane-btns{position:absolute;left:0;right:0;bottom:8px;z-index:6;display:flex;gap:10px;justify-content:center;margin-top:0;pointer-events:none}
+  .lane-btn{pointer-events:auto;background:rgba(255,255,255,.9)}
+  .lane-btn{width:74px;height:44px;border-radius:16px;border:2.5px solid var(--line);background:#FFFFFF;color:var(--ink);font-size:1.4rem;cursor:pointer}
   .lane-btn:active{background:var(--peach)}
   @media(min-width:1021px){.lane-btns{display:none}}
+  @media(max-width:1020px){.lane-btns{bottom:8px}}
   /* Side panel */
   .card{background:var(--panel);border:2.5px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px;overflow-wrap:break-word}
   .card h2,.card h3{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;line-height:1.15;margin:0 0 8px}
@@ -121,25 +119,16 @@
   .sky-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin-top:10px;background:var(--panel);border:2.5px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
   .sky-strip .sky-label{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:.92rem;margin-right:2px}
   .sky-strip .sky-current{width:100%;text-align:center;font-size:.82rem;line-height:1.4;color:var(--muted);margin:0}
-  .sky-seg{display:inline-flex;gap:3px;background:var(--panel2);border:2.5px solid var(--line);border-radius:999px;padding:3px}
+  .sky-seg{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:100%;background:var(--panel2);border:2.5px solid var(--line);border-radius:999px;padding:3px}
   .sky-btn{appearance:none;cursor:pointer;border:0;background:transparent;color:var(--muted);font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:.9rem;line-height:1;padding:8px 15px;border-radius:999px;white-space:nowrap}
   .sky-btn:hover{color:var(--ink)}
   .sky-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   .sky-btn[aria-pressed="true"]{background:var(--peach);color:var(--ink);box-shadow:0 2px 0 var(--line)}
   .sky-btn[aria-pressed="true"]:hover{color:var(--ink)}
-  .sky-seg.large{display:flex;width:100%}
-  .sky-seg.large .sky-btn{flex:1;padding:10px 6px;font-size:.95rem}
   /* Runner picker */
   .skin-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin-top:10px;background:var(--panel);border:2.5px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
   .skin-strip .skin-label{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:.92rem;margin-right:2px}
   .skin-strip .skin-current{width:100%;text-align:center;font-size:.82rem;line-height:1.4;color:var(--muted);margin:0}
-  .skin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-  .skin-btn{appearance:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;background:#FFFFFF;border:2.5px solid var(--line);border-radius:14px;padding:10px 6px 8px;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:.78rem;line-height:1.1;color:var(--ink);text-align:center}
-  .skin-btn .swatch{width:48px;height:48px;border-radius:50%;border:2.5px solid var(--line);flex:none;position:relative}
-  .skin-btn:hover{background:var(--panel2)}
-  .skin-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  .skin-btn[aria-pressed="true"]{border-color:var(--line);background:#FFF3B8;color:var(--ink);box-shadow:0 3px 0 var(--line)}
-  .skin-btn[aria-pressed="true"] .swatch::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--ink);font-family:inherit;font-weight:900}
   .skin-dot{appearance:none;cursor:pointer;width:46px;height:46px;border-radius:50%;border:2.5px solid var(--line);padding:0;flex:none;position:relative}
   .skin-dot:hover{transform:scale(1.06)}
   .skin-dot:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -153,11 +142,11 @@
   .foot{margin-top:20px;font-size:.85rem;color:var(--muted);text-align:center}
   .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
   @media(max-width:560px){
-    .wrap{padding:8px 8px 36px}
+    .wrap{padding:2px 2px 32px}
     /* Compact header so the portrait stage + lane buttons + controls
        fit a phone viewport without scrolling to play. */
-    .statusbar{gap:6px;margin-bottom:8px}
-    .pill{flex:1 1 30%;padding:6px 8px}
+    .statusbar{gap:5px;margin-bottom:5px}
+    .pill{flex:1 1 30%;padding:4px 7px}
     .pill .k{font-size:.55rem}
     .pill .v{font-size:.78rem}
     .pill .s{display:none}
@@ -166,17 +155,20 @@
     .banner{display:none !important} /* day/night note repeats in the sky strip below */
     /* Stage hugs the canvas and fills the phone width; height cap keeps
        stage + lane buttons + Pause/Restart inside the viewport. */
-    .layout{--cw:min(calc(100vw - 38px), calc((100dvh - 300px) * 750 / 1080))}
-    .stage{padding:6px;border-radius:16px;width:calc(var(--cw) + 18px)}
-    .stage-col,.controls{width:calc(var(--cw) + 18px)}
-    .hud{gap:2px;padding:2px 2px 8px}
+    .layout{--cw:min(calc(100vw - 9px), calc((100dvh - 150px) * 750 / 1080))}
+    .stage{padding:0;border-radius:16px;width:calc(var(--cw) + 5px)}
+    .stage-col{width:calc(var(--cw) + 5px)}
+    .hud{gap:2px;padding:2px 5px 3px;top:5px;left:5px;right:5px}
     .hud .stat{min-width:0;flex:1}
     .hud .stat b{font-size:1rem}
     .hud .stat span{font-size:clamp(.42rem,1.9cqw,.5rem);letter-spacing:0}
-    .overlay{padding:12px}
+    .overlay{padding:12px;padding-top:60px;padding-bottom:56px}
+    .lane-btn{width:62px;height:40px}
+    .controls .btn.secondary{padding:6px 10px;font-size:.85rem}
     .overlay h2{font-size:1.4rem;margin-bottom:4px}
     .overlay p{font-size:.86rem;line-height:1.4;margin-bottom:10px}
     .overlay .btn{padding:10px 20px;font-size:1rem}
+    .controls{margin-top:0}
   }
   .banner{border-radius:12px;padding:8px 14px;font-weight:800;font-size:.9rem;line-height:1.35;margin-bottom:10px;display:none}
   .banner.show{display:block}
@@ -189,35 +181,7 @@
 <div class="wrap">
 
   <div class="layout">
-    <div class="stage-col">
-      <div class="stage">
-        <div class="hud" aria-label="Game score">
-          <div class="stat"><b id="hudScore">0</b><span>Score</span></div>
-          <div class="stat"><b id="hudCoins">0</b><span>Treats</span></div>
-          <div class="stat"><b id="hudCombo">×1</b><span>Combo</span></div>
-          <div class="stat hearts"><b id="hudLives">♥♥♥</b><span>Lives</span></div>
-          <div class="stat"><b id="hudBest">0</b><span>Best (this device)</span></div>
-        </div>
-        <div class="canvas-wrap">
-        <canvas id="game" width="750" height="1080" tabindex="0" aria-label="DooDoo Dash game. Use left and right arrow keys to switch lanes, collect treats and dodge mud puddles, thorny bushes and rolling stones."></canvas>
-        <div class="overlay" id="overlay">
-          <h2 id="ovTitle">DooDoo Dash</h2>
-          <p id="ovText">Dash down the meadow path with Doo Doo — lop bunny ears, peach hamster cap and white duck body, all in one chubby character. Gather carrots and golden eggs, dodge mud puddles, thorny bushes and rolling stones — and hold on: every 250 points the path automatically speeds up by another 0.2×.</p>
-          <button class="btn" id="startBtn">▶ Start dashing</button>
-          <p style="margin:12px 0 0;font-size:.85rem;opacity:.8">← → or A / D to switch lanes · P to pause · Tap the sides on mobile</p>
-        </div>
-        </div>
-        <div class="lane-btns">
-          <button class="lane-btn" id="btnLeft" aria-label="Move left">◀</button>
-          <button class="lane-btn" id="btnRight" aria-label="Move right">▶</button>
-        </div>
-      </div>
-      <div class="controls">
-        <button class="btn secondary" id="pauseBtn">Pause</button>
-        <button class="btn secondary" id="restartBtn">Restart run</button>
-      </div>
-    </div>
-    <div class="side-col">
+    <div class="left-col">
       <!-- Project info + game pace (no live feeds, no wallet) -->
       <div class="statusbar" aria-label="Doo Doo project info">
         <div class="pill">
@@ -247,7 +211,7 @@
       </div>
       <div id="modeBanner" class="banner" role="status"></div>
       <div class="sky-strip" role="group" aria-label="Choose day or night sky">
-        <span class="sky-label">Sky:</span>
+        <span class="sky-label">Day or night sky:</span>
         <span class="sky-seg">
           <button type="button" class="sky-btn" data-sky="auto" aria-pressed="true">Auto</button>
           <button type="button" class="sky-btn" data-sky="day" aria-pressed="false">☀ Day</button>
@@ -256,38 +220,44 @@
         <p class="sky-current">Now showing: <strong class="skyName">Night — Auto, your local time</strong>. Auto follows your clock (day 06:00–18:00, night otherwise); Day and Night stay put until you change them.</p>
       </div>
       <div class="skin-strip" role="group" aria-label="Choose a Doo Doo colourway">
-        <span class="skin-label">Colourway:</span>
+        <span class="skin-label">Pick a colourway:</span>
         <button type="button" class="skin-dot" data-skin="classic" aria-pressed="true" aria-label="Classic Doo Doo" title="Classic Doo Doo" style="background:linear-gradient(180deg,#FCCC9B 46%,#FFFFFF 46%)"></button>
         <button type="button" class="skin-dot" data-skin="lavender" aria-pressed="false" aria-label="Lavender Plush" title="Lavender Plush" style="background:linear-gradient(180deg,#C9B6E8 46%,#FFFFFF 46%)"></button>
         <button type="button" class="skin-dot" data-skin="fire" aria-pressed="false" aria-label="Fire Spirit" title="Fire Spirit" style="background:linear-gradient(180deg,#FF9E6B 46%,#FFFFFF 46%)"></button>
         <button type="button" class="skin-dot" data-skin="water" aria-pressed="false" aria-label="Water Spirit" title="Water Spirit" style="background:linear-gradient(180deg,#9AD1E8 46%,#FFFFFF 46%)"></button>
-        <p class="skin-current">Now running: <strong class="skinName">Classic Doo Doo</strong> — same Doo Doo, four colourways. Tap to swap instantly, even mid-run.</p>
+        <p class="skin-current">Now running: <strong class="skinName">Classic Doo Doo</strong> — Classic is the real Doo Doo (peach lop ears and cap, white body, yellow duck feet); the others keep the same silhouette and face, changing only the ear-and-cap colour. Tap to swap instantly, even mid-run.</p>
       </div>
+    </div>
+    <div class="stage-col">
+      <div class="stage">
+        <div class="hud" aria-label="Game score">
+          <div class="stat"><b id="hudScore">0</b><span>Score</span></div>
+          <div class="stat"><b id="hudCoins">0</b><span>Treats</span></div>
+          <div class="stat"><b id="hudCombo">×1</b><span>Combo</span></div>
+          <div class="stat hearts"><b id="hudLives">♥♥♥</b><span>Lives</span></div>
+          <div class="stat"><b id="hudBest">0</b><span>Best (this device)</span></div>
+        </div>
+        <div class="canvas-wrap">
+        <canvas id="game" width="750" height="1080" tabindex="0" aria-label="DooDoo Dash game. Use left and right arrow keys to switch lanes, collect treats and dodge mud puddles, thorny bushes and rolling stones."></canvas>
+        <div class="overlay" id="overlay">
+          <h2 id="ovTitle">DooDoo Dash</h2>
+          <p id="ovText">Dash down the meadow path with Doo Doo — lop bunny ears, peach hamster cap and white duck body, all in one chubby character. Gather carrots and golden eggs, dodge mud puddles, thorny bushes and rolling stones — and hold on: every 250 points the path automatically speeds up by another 0.2×.</p>
+          <button class="btn" id="startBtn">▶ Start dashing</button>
+          <p style="margin:12px 0 0;font-size:.85rem;opacity:.8">← → or A / D to switch lanes · P to pause · Tap the sides on mobile</p>
+        </div>
+        </div>
+        <div class="lane-btns">
+          <button class="lane-btn" id="btnLeft" aria-label="Move left">◀</button>
+          <button class="lane-btn" id="btnRight" aria-label="Move right">▶</button>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn secondary" id="pauseBtn">Pause</button>
+        <button class="btn secondary" id="restartBtn">Restart run</button>
+      </div>
+    </div>
+    <div class="right-col">
       <div class="cards">
-        <div class="card">
-          <h2>Pick a colourway</h2>
-          <p>One Doo Doo, four colourways. Classic is the real Doo Doo — peach lop ears and cap, white body, yellow duck feet. The others keep the exact same silhouette and face, changing only the ear-and-cap colour, inspired by the collection's gallery names.</p>
-          <div class="skin-grid" role="group" aria-label="Doo Doo colourways" style="grid-template-columns:repeat(2,1fr)">
-            <button type="button" class="skin-btn" data-skin="classic" aria-pressed="true"><span class="swatch" style="background:linear-gradient(180deg,#FCCC9B 46%,#FFFFFF 46%)"></span>Classic<br>Doo Doo</button>
-            <button type="button" class="skin-btn" data-skin="lavender" aria-pressed="false"><span class="swatch" style="background:linear-gradient(180deg,#C9B6E8 46%,#FFFFFF 46%)"></span>Lavender<br>Plush</button>
-            <button type="button" class="skin-btn" data-skin="fire" aria-pressed="false"><span class="swatch" style="background:linear-gradient(180deg,#FF9E6B 46%,#FFFFFF 46%)"></span>Fire<br>Spirit</button>
-            <button type="button" class="skin-btn" data-skin="water" aria-pressed="false"><span class="swatch" style="background:linear-gradient(180deg,#9AD1E8 46%,#FFFFFF 46%)"></span>Water<br>Spirit</button>
-          </div>
-          <p style="margin-top:10px;font-size:.88rem;color:var(--muted)">Now running: <strong class="skinName" style="color:var(--ink)">Classic Doo Doo</strong></p>
-        </div>
-
-        <div class="card">
-          <h2>Day or night sky</h2>
-          <p>The sun over the meadow doesn't have to wait for sunset. Pick a sky and it changes straight away — sunshine or moonlight, bright or dimmed path and all.</p>
-          <div class="sky-seg large" role="group" aria-label="Day or night sky">
-            <button type="button" class="sky-btn" data-sky="auto" aria-pressed="true">Auto</button>
-            <button type="button" class="sky-btn" data-sky="day" aria-pressed="false">☀ Day</button>
-            <button type="button" class="sky-btn" data-sky="night" aria-pressed="false">☾ Night</button>
-          </div>
-          <p style="margin-top:10px;font-size:.88rem;color:var(--muted)">Now showing: <strong class="skyName" style="color:var(--ink)">Night — Auto, your local time</strong></p>
-          <p style="font-size:.88rem;color:var(--muted)"><strong style="color:var(--ink)">Auto</strong> is how it worked before: bright day sky from 06:00 to 18:00 on your clock, sleepy night after dark. <strong style="color:var(--ink)">Day</strong> and <strong style="color:var(--ink)">Night</strong> pin the sky until you switch back.</p>
-        </div>
-
         <div class="card">
           <h2>Speed that builds as you score</h2>
           <p><span class="mode-tag" id="modeTag">Game speed: 1× · meadow pace</span></p>
